@@ -684,6 +684,18 @@ enter_sonytv() {
     wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
 }
 
+install_krtv() (
+    check_adb_connected || connect_adb
+    local serial dir
+    serial=$(adb get-serialno) && [[ -n "$serial" && "$serial" != unknown ]] || { echo "请只连接一台已授权的电视。"; return 1; }
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    echo "正在下载 KRTV…"
+    wget -O "$dir/KRTV.apk" "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/apks/KRTV-1.0.apk" || return 1
+    (cd "$dir" && echo '9d203366a41e8e6b5c1953664066c2226f16ce493416cdb7984e5e76fe40a6c9  KRTV.apk' | sha256sum -c -) || { echo "安装包校验失败。"; return 1; }
+    adb -s "$serial" install -r "$dir/KRTV.apk"
+)
+
 install_aerial_tv() (
     check_adb_connected || connect_adb
     local serial sdk variant dir
@@ -797,6 +809,7 @@ item_options=(
     "安装 v2rayNG"
     "安装 Clash Meta for Android"
     "安装 Aerial 电视桌面"
+    "安装 KRTV"
     "返回主菜单"
 )
 
@@ -809,6 +822,7 @@ commands_essentials=(
     ["安装文件管理器+"]="install_file_manager_plus"
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
+    ["安装 KRTV"]="install_krtv"
     ["安装 Aerial 电视桌面"]="install_aerial_tv"
     ["安装 Clash Meta for Android"]="install_release_apk ClashMeta MetaCubeX/ClashMetaForAndroid"
     ["安装Downloader"]="install_downloader"
