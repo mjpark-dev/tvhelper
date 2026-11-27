@@ -579,10 +579,6 @@ install_mixapps() {
         echo -e "${RED}安装失败${NC}"
     fi
 }
-# 进入KODI助手
-kodi_helper() {
-    wget -O kodi.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/kodi.sh" && chmod +x kodi.sh && ./kodi.sh ${proxy}
-}
 
 # 安装fire tv版本youtube
 install_youtube_firetv() {
@@ -678,7 +674,6 @@ menu_options=(
     "安装Play商店图标(仅google tv使用)"
     "自定义批量安装/tmp/upload目录下的所有apk"
     "替换系统桌面"
-    "进入KODI助手"
     "进入Sony电视助手"
     "向TV端输入文字(限英文)"
     "显示Netflix影片码率"
@@ -699,7 +694,6 @@ commands=(
     ["模拟菜单键"]="show_menu_keycode"
     ["安装Play商店图标(仅google tv使用)"]="show_playstore_icon"
     ["自定义批量安装/tmp/upload目录下的所有apk"]="install_all_apks"
-    ["进入KODI助手"]="kodi_helper"
     ["进入Sony电视助手"]="enter_sonytv"
     ["更新脚本"]="update_sh"
     ["替换系统桌面"]="replace_system_ui_menu"
