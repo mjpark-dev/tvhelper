@@ -207,26 +207,6 @@ add_dhcp_domain() {
     echo -e "time.android.com    203.107.6.88 "
 }
 
-show_nf_info() {
-    echo -e "${BLUE}播放Netflix影片的时候 屏幕左上角显示影片信息,再次执行则消失${NC}"
-    echo -e "${GREEN}Netflix INFO键已发送! 继续输入【m】模拟INFO键 或者输入q退出。${NC}"
-    if check_adb_connected; then
-        while true; do
-            read str
-            if [[ $str == "q" ]]; then
-                echo -e "${GREEN}退出输入模式。${NC}"
-                break # 当用户输入q时退出循环
-            elif [[ $str == "m" ]]; then
-                adb shell input keyevent KEYCODE_F8
-                echo -e "${GREEN}Netflix INFO键已发送! 继续输入【m】模拟INFO键 或者输入q退出。${NC}"
-            else
-                echo -e "${RED}请输入m或者输入q退出${NC}"
-            fi
-        done
-    else
-        connect_adb
-    fi
-}
 
 show_menu_keycode() {
     echo -e "${BLUE}使用背景:${NC}\n${YELLOW}许多国产App还保留了菜单键的功能\n而原生TV盒子系统似乎逐渐放弃适配菜单键\n因此很多盒子附带的遥控器不会标配菜单键\n\n所以开发此功能,它会模拟触发菜单键\n请在盒子上观察是否有效,可反复执行${NC}"
@@ -676,7 +656,6 @@ menu_options=(
     "替换系统桌面"
     "进入Sony电视助手"
     "向TV端输入文字(限英文)"
-    "显示Netflix影片码率"
     "模拟菜单键"
     "更新脚本"
 )
@@ -690,7 +669,6 @@ commands=(
     ["安装Android原生TV必备精选Apps"]="android_tv_essentials"
     ["一键修改NTP(限原生TV,需重启)"]="modify_ntp"
     ["向TV端输入文字(限英文)"]="input_text"
-    ["显示Netflix影片码率"]="show_nf_info"
     ["模拟菜单键"]="show_menu_keycode"
     ["安装Play商店图标(仅google tv使用)"]="show_playstore_icon"
     ["自定义批量安装/tmp/upload目录下的所有apk"]="install_all_apks"
