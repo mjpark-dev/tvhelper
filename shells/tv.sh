@@ -696,7 +696,7 @@ install_release_apk() (
     fi
     abis=$(adb -s "$serial" shell getprop ro.product.cpu.abilist | tr -d '\r')
     IFS=, read -ra candidates <<< "$abis"
-    [[ "$repo" == 2dust/v2rayNG ]] && candidates+=(universal)
+    [[ "$repo" == 2dust/v2rayNG || "$repo" == MetaCubeX/ClashMetaForAndroid ]] && candidates+=(universal)
     command -v jsonfilter >/dev/null || { echo "此功能需要 OpenWrt 的 jsonfilter 软件包。"; return 1; }
     dir=$(mktemp -d) || return 1
     trap 'rm -rf "$dir"' EXIT
@@ -709,7 +709,7 @@ install_release_apk() (
             [[ "$url" == "https://github.com/$repo/releases/download/"* ]] || continue
             case "$repo/${url##*/}" in
                 2dust/v2rayNG/*fdroid*) continue ;;
-                2dust/v2rayNG/v2rayNG_*_"$abi".apk|jackherex/duanjuzhijia-down-tv/*"$abi"*.apk)
+                MetaCubeX/ClashMetaForAndroid/cmfa-*-meta-"$abi"-release.apk|2dust/v2rayNG/v2rayNG_*_"$abi".apk|jackherex/duanjuzhijia-down-tv/*"$abi"*.apk)
                     echo "正在下载$app ($abi)…"
                     wget -O "$dir/tv.apk" "${proxy}$url" && [ -s "$dir/tv.apk" ] || return 1
                     adb -s "$serial" install -r "$dir/tv.apk"
@@ -774,6 +774,7 @@ item_options=(
     "安装Mix-Apps用于显示全部应用"
     "安装短剧之家 TV"
     "安装 v2rayNG"
+    "安装 Clash Meta for Android"
     "返回主菜单"
 )
 
@@ -786,6 +787,7 @@ commands_essentials=(
     ["安装文件管理器+"]="install_file_manager_plus"
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
+    ["安装 Clash Meta for Android"]="install_release_apk ClashMeta MetaCubeX/ClashMetaForAndroid"
     ["安装Downloader"]="install_downloader"
     ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
 )
