@@ -684,6 +684,27 @@ enter_sonytv() {
     wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
 }
 
+install_aerial_tv() (
+    check_adb_connected || connect_adb
+    local serial sdk variant dir
+    serial=$(adb get-serialno) && [[ -n "$serial" && "$serial" != unknown ]] || { echo "请只连接一台已授权的电视。"; return 1; }
+    sdk=$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')
+    if ! [[ "$sdk" =~ ^[0-9]+$ ]] || (( sdk < 14 )); then
+        echo "无法确认电视运行 Android 4.0 或以上版本。"
+        return 1
+    elif (( sdk < 21 )); then
+        variant=lite
+        echo "此设备适用 Aerial Lite 测试版。"
+    else
+        variant=standard
+    fi
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    echo "正在下载 Aerial ($variant)…"
+    wget -O "$dir/aerial.apk" "https://aerial.qust.me/download/aerial-$variant.apk" && [ -s "$dir/aerial.apk" ] || return 1
+    adb -s "$serial" install -r "$dir/aerial.apk"
+)
+
 install_release_apk() (
     local app=$1 repo=$2
     local -a candidates
@@ -775,6 +796,7 @@ item_options=(
     "安装短剧之家 TV"
     "安装 v2rayNG"
     "安装 Clash Meta for Android"
+    "安装 Aerial 电视桌面"
     "返回主菜单"
 )
 
@@ -787,6 +809,7 @@ commands_essentials=(
     ["安装文件管理器+"]="install_file_manager_plus"
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
+    ["安装 Aerial 电视桌面"]="install_aerial_tv"
     ["安装 Clash Meta for Android"]="install_release_apk ClashMeta MetaCubeX/ClashMetaForAndroid"
     ["安装Downloader"]="install_downloader"
     ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
