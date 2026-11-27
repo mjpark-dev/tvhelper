@@ -338,7 +338,6 @@ show_menu() {
     echo "***********************************************************************"
     echo -e "*      ${YELLOW}TVBOX助手 OpenWrt版 (${current_date})${NC}        "
     echo -e "*      ${RED}请确保电视盒子和OpenWrt路由器处于${NC}${BLUE}同一网段${NC}\n*      ${RED}且电视盒子开启了${NC}${BLUE}USB调试模式(adb开关)${NC}         "
-    echo "*      Developed by @wukongdaily        "
     echo "**********************************************************************"
     echo
     echo "*      当前的路由器型号: $(get_router_name)"

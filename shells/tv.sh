@@ -396,15 +396,12 @@ install_all_apks() {
 
 # 安装订阅助手
 install_subhelper_apk() {
-    echo -e "${BLUE}电视订阅助手使用指南 前往观看:https://youtu.be/9NpYtPsJlGk ${NC}"
     install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/subhelp14.apk" "com.wukongdaily.myclashsub"
 }
 
 
 # 安装emotn store
 install_emotn_store() {
-    echo -e "${BLUE}emotn_store使用指南1 前往观看:https://youtu.be/_S693NITNrs ${NC}"
-    echo -e "${YELLOW}emotn_store使用指南2 前往观看:https://youtu.be/lMhhIn4CQts ${NC}"
     echo -e "${BLUE}安装过程若出现弹框,请点击详情后选择【仍然安装】即可${NC}"
     install_apk "https://app.keeflys.com/20220107/com.overseas.store.appstore_1.0.40_a973.apk" "com.overseas.store.appstore"
 }
@@ -424,7 +421,6 @@ show_playstore_icon() {
 # 安装my-tv
 # release地址、包名、apk命名前缀
 install_mytv_latest_apk() {
-    echo -e "${BLUE}APK下载地址: https://wwl.lanzouq.com/wkmytv ${NC}"
     echo -e "${YELLOW}项目地址:https://github.com/yaoxieyoulei/mytv-android/ ${NC}"
     install_apk "https://github.com/yaoxieyoulei/mytv-android/releases/download/tv2.2.4/mytv-android-tv-2.2.4-all-sdk21.apk" "top.yogiczy.mytv"
 }
@@ -899,7 +895,6 @@ show_menu() {
     echo -e "*      ${YELLOW}盒子助手OP版 当前版本:v${SCRIPT_VERSION}$(get_script_mode)${NC}        "
     echo -e "*      ${GREEN}专治安卓原生TV盒子在大陆使用的各种水土不服${NC}         "
     echo -e "*      ${RED}请确保电视盒子和OpenWrt路由器处于${NC}${BLUE}同一网段${NC}\n*      ${RED}且电视盒子开启了${NC}${BLUE}USB调试模式(adb开关)${NC}         "
-    echo "*      Developed by @wukongdaily        "
     echo "**********************************************************************"
     echo
     echo "*      当前的路由器型号: $(get_router_name)"
@@ -919,7 +914,7 @@ while true; do
     read -p "请输入选项的序号(输入q退出): " choice
     if [[ $choice == 'q' ]]; then
         disconnect_adb
-        echo -e "${GREEN}您已退出悟空的盒子助手,下次运行 ./tv.sh 即可 或者运行 ./tv.sh proxy${NC}"
+        echo -e "${GREEN}您已退出盒子助手,下次运行 ./tv.sh 即可 或者运行 ./tv.sh proxy${NC}"
         echo
         break
     fi

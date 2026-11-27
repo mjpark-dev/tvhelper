@@ -1,16 +1,6 @@
 # 盒子助手 OpenWrt 命令行版（mjpark-dev 维护）
 
-本版本基于 wukongdaily/tvhelper。脚本、自更新及仓库内资源从 mjpark-dev/tvhelper 获取。第三方应用和系统软件包仍使用各自的下载源。首次从旧版迁移时，请在新目录中运行下方安装命令。
-
-
-
-## 另见 盒子助手Docker版本如下⬇️
-<a href="https://github.com/wukongdaily/tvhelper-docker">
-  <img align="center" src="https://github-readme-stats.vercel.app/api/pin/?username=wukongdaily&repo=tvhelper-docker&theme=buefy" />
-</a><br>
-
-# Tips：如何使用SSH
-https://github.com/wukongdaily/HowToUseSSH
+脚本、自更新及仓库内资源从 mjpark-dev/tvhelper 获取。第三方应用和系统软件包仍使用各自的下载源。首次从旧版迁移时，请在新目录中运行下方安装命令。
 
 # ADB多功能一键脚本
 <img alt="Static Badge" src="https://img.shields.io/badge/Bash-0?style=flat-square&logoColor=8A2BE2&label=%E7%8E%AF%E5%A2%83&labelColor=000000&color=6F00D2">  <img alt="Static Badge" src="https://img.shields.io/badge/x86%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">  <img alt="Static Badge" src="https://img.shields.io/badge/ARM%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">
@@ -40,17 +30,8 @@ wget -O tv.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpar
 wget -O env.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/env.sh && chmod +x env.sh && ./env.sh proxy
 ```
 
-# 辅助视频教程
-[最终效果展示 短视频](https://www.douyin.com/user/MS4wLjABAAAAte1MKVdw9wFvosRL1m6jRA-zvV1PAQLR6zOnuK03h28?modal_id=7337473840903245097)<br><br>
-[在线教学视频 长视频](https://www.youtube.com/watch?v=_HENSyrvQRY)
+## 鸣谢
 
-<img src="https://github.com/wukongdaily/tvhelper/assets/143675923/eb3ccbe1-3240-459f-8eb1-2caa3ac13b81" width="50%" />
+感谢原作者 [wukongdaily](https://github.com/wukongdaily/tvhelper) 开发盒子助手。
 
-# 鸣谢的项目
-### my-tv
-https://github.com/yaoxieyoulei/mytv-android
-> 能用的版本：https://wwyc.lanzouq.com/mmtv
-### BBLL
-https://github.com/xiaye13579/BBLL
-### TVBox
-https://github.com/takagen99/Box
+相关开源项目包括 [my-tv](https://github.com/yaoxieyoulei/mytv-android)、[BBLL](https://github.com/xiaye13579/BBLL) 和 [TVBox](https://github.com/takagen99/Box)。
