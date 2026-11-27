@@ -467,10 +467,25 @@ install_youtube_firetv() {
     install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/youtube.apk" "com.amazon.firetv.youtube"
 }
 
-# 进入sony电视助手
-enter_sonytv() {
-    wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
+install_mytvsuper() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/apks/mytvsuper/mytvsuper.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/apks/mytvsuper/split_config.xhdpi.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/apks/mytvsuper/split_config.zh.apk"
 }
+
+install_app_bundle() (
+    local dir url file
+    local -a apks=()
+    check_adb_connected || connect_adb || return 1
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    for url in "$@"; do
+        file="$dir/${url##*/}"
+        wget -O "$file" "${proxy}$url" && [[ -s "$file" ]] || { echo "分包下载失败：${url##*/}"; return 1; }
+        apks+=("$file")
+    done
+    adb install-multiple -r "${apks[@]}"
+)
 
 install_krtv() (
     check_adb_connected || connect_adb
@@ -555,7 +570,6 @@ menu_options=(
     "安装Play商店图标(仅google tv使用)"
     "自定义批量安装/tmp/upload目录下的所有apk"
     "替换系统桌面"
-    "进入Sony电视助手"
     "向TV端输入文字(限英文)"
     "模拟菜单键"
     "更新脚本"
@@ -573,7 +587,6 @@ commands=(
     ["模拟菜单键"]="show_menu_keycode"
     ["安装Play商店图标(仅google tv使用)"]="show_playstore_icon"
     ["自定义批量安装/tmp/upload目录下的所有apk"]="install_all_apks"
-    ["进入Sony电视助手"]="enter_sonytv"
     ["更新脚本"]="update_sh"
     ["替换系统桌面"]="replace_system_ui_menu"
 )
@@ -587,6 +600,8 @@ item_options=(
     "安装 Clash Meta for Android"
     "安装 Aerial 电视桌面"
     "安装 KRTV"
+    "安装 myTVSuper"
+    "安装 YouTube（Fire TV 版）"
     "返回主菜单"
 )
 
@@ -596,6 +611,8 @@ commands_essentials=(
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
     ["安装 KRTV"]="install_krtv"
+    ["安装 myTVSuper"]="install_mytvsuper"
+    ["安装 YouTube（Fire TV 版）"]="install_youtube_firetv"
     ["安装 Aerial 电视桌面"]="install_aerial_tv"
     ["安装 Clash Meta for Android"]="install_release_apk ClashMeta MetaCubeX/ClashMetaForAndroid"
     ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
