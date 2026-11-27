@@ -1,5 +1,5 @@
 #!/bin/bash
-# wget -O box.sh https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/box.sh && chmod +x box.sh && ./box.sh
+# wget -O box.sh https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/box.sh && chmod +x box.sh && ./box.sh
 source common.sh
 proxy=""
 if [ $# -gt 0 ]; then
@@ -247,7 +247,7 @@ install_apk() {
 
 # 安装TVBox
 install_tvbox() {
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/TVBox.apk" "com.github.tvbox.osc.wk"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/TVBox.apk" "com.github.tvbox.osc.wk"
 }
 
 
@@ -321,7 +321,7 @@ initEnv() {
     else
         # 如果文件不存在就下载
         echo -e "${RED}Error: JSON file does not exist.${NC}"
-        wget -O /tmp/TVBox.json "${proxy}https://github.com/wukongdaily/tvhelper/raw/master/apks/TVBox.json"
+        wget -O /tmp/TVBox.json "${proxy}https://github.com/mjpark-dev/tvhelper/raw/master/apks/TVBox.json"
         versionName=$(jq -r '.elements[0].versionName' "$json_file")
     fi
 }

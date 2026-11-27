@@ -1,5 +1,5 @@
 #!/bin/bash
-# wget -O kodi.sh https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/kodi.sh && chmod +x kodi.sh && ./kodi.sh
+# wget -O kodi.sh https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/kodi.sh && chmod +x kodi.sh && ./kodi.sh
 source common.sh
 proxy=""
 if [ $# -gt 0 ]; then
@@ -239,7 +239,7 @@ set_kodi_to_chinese() {
     adb shell am force-stop org.xbmc.kodi
 
     # Kodi简体中文语言包下载地址
-    LANGUAGE_PACK_URL="https://github.com/wukongdaily/tvhelper/raw/master/kodi/resource.language.zh_cn-10.0.64.zip"
+    LANGUAGE_PACK_URL="https://github.com/mjpark-dev/tvhelper/raw/master/kodi/resource.language.zh_cn-10.0.64.zip"
 
     # Kodi的Add-ons目录路径，请根据实际情况进行修改
     KODI_ADDONS_PATH="/sdcard/Android/data/org.xbmc.kodi/files/.kodi/addons/"

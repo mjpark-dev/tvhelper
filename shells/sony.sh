@@ -1,5 +1,5 @@
 #!/bin/bash
-# wget -O sony.sh https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/sony.sh && chmod +x sony.sh && ./sony.sh
+# wget -O sony.sh https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh && chmod +x sony.sh && ./sony.sh
 source common.sh
 proxy=""
 if [ $# -gt 0 ]; then
@@ -208,49 +208,49 @@ get_router_name() {
 # 安装Netflix
 install_netflix(){
     local app_name_dir="netflix"
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/netflix/netflix.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/netflix/netflix.apk" $app_name_dir
     install_app_bundle $app_name_dir
 }
 
 # 安装Disney+
 install_disney(){
     local app_name_dir="disney"
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/disney/disney.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/disney/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/disney/split_config.zh.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/disney.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.xhdpi.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.zh.apk" $app_name_dir
     install_app_bundle $app_name_dir
 }
 
 # 安装Fire TV版本Youtube
 install_youtube(){
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/youtube.apk"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/youtube.apk"
 }
 
 # 安装HBO GO
 install_hbogo(){
     local app_name_dir="hbogo"
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/hbogo/hbo-go.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/hbogo/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/hbogo/split_config.zh.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/hbo-go.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.xhdpi.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.zh.apk" $app_name_dir
     install_app_bundle $app_name_dir
 }
 
 # 安装appletv+
 install_appletv(){
     local app_name_dir="appletv"
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/appletv/appletv.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/appletv/split_config.armeabi_v7a.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/appletv/split_config.es.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/appletv/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/appletv/split_config.zh.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/appletv.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.armeabi_v7a.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.es.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.xhdpi.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.zh.apk" $app_name_dir
     install_app_bundle $app_name_dir
 }
 # 安装mytvsuper
 install_mytvsuper(){
     local app_name_dir="mytvsuper"
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/mytvsuper/mytvsuper.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/mytvsuper/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/wukongdaily/tvhelper/raw/master/sony/mytvsuper/split_config.zh.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/mytvsuper.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.xhdpi.apk" $app_name_dir
+    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.zh.apk" $app_name_dir
     install_app_bundle $app_name_dir
 }
 

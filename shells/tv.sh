@@ -1,5 +1,5 @@
 #!/bin/bash
-# wget -O tv.sh https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/tv.sh && chmod +x tv.sh && ./tv.sh
+# wget -O tv.sh https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/tv.sh && chmod +x tv.sh && ./tv.sh
 #判断是否为x86软路由
 proxy=""
 if [ $# -gt 0 ]; then
@@ -16,7 +16,7 @@ is_x86_64_router() {
 
 download_common_shell() {
     if [ ! -f common.sh ]; then
-        wget -O common.sh "${proxy}https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/common.sh" && chmod +x common.sh
+        wget -O common.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/common.sh" && chmod +x common.sh
     fi
     source common.sh
 }
@@ -397,7 +397,7 @@ install_all_apks() {
 # 安装订阅助手
 install_subhelper_apk() {
     echo -e "${BLUE}电视订阅助手使用指南 前往观看:https://youtu.be/9NpYtPsJlGk ${NC}"
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/subhelp14.apk" "com.wukongdaily.myclashsub"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/subhelp14.apk" "com.wukongdaily.myclashsub"
 }
 
 
@@ -418,7 +418,7 @@ install_dbmarket() {
 # 安装play商店图标
 show_playstore_icon() {
     echo -e "${BLUE}这个apk仅用于google tv系统。因为google tv系统在首页并不会显示自家的谷歌商店图标${NC}"
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/play-icon.apk" "com.android.vending.wk"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/play-icon.apk" "com.android.vending.wk"
 }
 
 # 安装my-tv
@@ -438,12 +438,12 @@ install_BBLL_latest_apk() {
 
 # 安装文件管理器
 install_file_manager_plus() {
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/File_Manager_Plus.apk" "com.alphainventor.filemanager"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/File_Manager_Plus.apk" "com.alphainventor.filemanager"
 }
 
 # 安装Downloader
 install_downloader() {
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/downloader.apk" "com.esaba.downloader"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/downloader.apk" "com.esaba.downloader"
 }
 
 #根据apk地址和包名 安装apk
@@ -624,7 +624,7 @@ get_router_name() {
 
 # 安装mix apps 用于显示全部app
 install_mixapps() {
-    local xapk_download_url="https://github.com/wukongdaily/tvhelper/raw/master/apks/mix.xapk"
+    local xapk_download_url="https://github.com/mjpark-dev/tvhelper/raw/master/apks/mix.xapk"
     local xapkname=$(basename "$xapk_download_url")
     local xapk_file="/tmp/$xapkname"
     wget -O "$xapk_file" "${proxy}$xapk_download_url"
@@ -668,24 +668,24 @@ install_mixapps() {
 }
 # 进入KODI助手
 kodi_helper() {
-    wget -O kodi.sh "${proxy}https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/kodi.sh" && chmod +x kodi.sh && ./kodi.sh ${proxy}
+    wget -O kodi.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/kodi.sh" && chmod +x kodi.sh && ./kodi.sh ${proxy}
 }
 
 # 安装fire tv版本youtube
 install_youtube_firetv() {
     echo -e "${BLUE}Fire TV版本Youtube无需谷歌框架 可用于所有安卓5.0以上电视盒子 ${NC}"
-    install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/youtube.apk" "com.amazon.firetv.youtube"
+    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/youtube.apk" "com.amazon.firetv.youtube"
 }
 
 # 进入tvbox安装助手
 enter_tvbox_helper() {
-    wget -O /tmp/TVBox.json "${proxy}https://github.com/wukongdaily/tvhelper/raw/master/apks/TVBox.json"
-    wget -O box.sh "${proxy}https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/box.sh" && chmod +x box.sh && ./box.sh ${proxy}
+    wget -O /tmp/TVBox.json "${proxy}https://github.com/mjpark-dev/tvhelper/raw/master/apks/TVBox.json"
+    wget -O box.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/box.sh" && chmod +x box.sh && ./box.sh ${proxy}
 }
 
 # 进入sony电视助手
 enter_sonytv() {
-    wget -O sony.sh "${proxy}https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
+    wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
 }
 
 install_qrencode() {
@@ -911,7 +911,7 @@ check_emotnui_installed(){
     if ! adb shell pm list packages | grep -q "$package_name"; then
         echo -e "${GREEN}EmotnUI 未安装,开始安装...请稍后${NC}"
         echo -e "${BLUE}正在安装第三方桌面...${NC}"
-        install_apk "https://github.com/wukongdaily/tvhelper/raw/master/apks/ui.apk" "com.oversea.aslauncher"
+        install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/ui.apk" "com.oversea.aslauncher"
         # 再次检查ui是否安装成功,不成功则return
         if ! adb shell pm list packages | grep -q "$package_name"; then
             echo -e "${GREEN}EmotnUI 未能安装成功,请调整网络后重试${NC}"
@@ -981,18 +981,15 @@ toggle_system_ui() {
 
 update_sh() {
     echo "正在更新脚本..."
-    # 下载最新的脚本到临时文件
-    wget -O /tmp/script.sh "${proxy}https://raw.githubusercontent.com/wukongdaily/tvhelper/master/shells/tv.sh"
-    # 替换当前脚本
-    if [ -f /tmp/script.sh ]; then
-        chmod +x /tmp/script.sh
-        cp /tmp/script.sh /tv.sh
-        echo "脚本更新成功。即将重新启动脚本。"
-        # 使用 exec 来重新启动脚本，替换当前进程
-        exec /tv.sh ${proxy}
-    else
-        echo "更新失败。"
+    local tmp
+    tmp=$(mktemp "${0}.XXXXXX") || return 1
+    if wget -O "$tmp" "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/tv.sh" &&
+        [ -s "$tmp" ] && bash -n "$tmp" && chmod +x "$tmp" && mv -f "$tmp" "$0"; then
+        exec "$0" ${proxy}
     fi
+    rm -f "$tmp"
+    echo "更新失败。"
+    return 1
 }
 # 处理菜单
 handle_choice() {
