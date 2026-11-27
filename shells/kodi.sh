@@ -332,7 +332,6 @@ menu_options=(
     "断开ADB"
     "安装KODI 20.4"
     "设置KODI的语言为简体中文"
-    "赞助|打赏"
 )
 
 commands=(
@@ -341,7 +340,6 @@ commands=(
     ["断开ADB"]="disconnect_adb"
     ["安装KODI 20.4"]="install_kodi"
     ["设置KODI的语言为简体中文"]="set_kodi_to_chinese"
-    ["赞助|打赏"]="sponsor"
 )
 
 # 处理菜单

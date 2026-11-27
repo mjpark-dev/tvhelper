@@ -351,7 +351,6 @@ menu_options=(
     "安装HBO GO最新版 r90.v1.0.206.04"
     "安装myTVSuper最新版 2.0.1"
     "安装Youtube-FireTV版"
-    "赞助|打赏"
 )
 
 commands=(
@@ -364,7 +363,6 @@ commands=(
     ["安装HBO GO最新版 r90.v1.0.206.04"]="install_hbogo"
     ["安装myTVSuper最新版 2.0.1"]="install_mytvsuper"
     ["安装Youtube-FireTV版"]="install_youtube"
-    ["赞助|打赏"]="sponsor"
 )
 
 

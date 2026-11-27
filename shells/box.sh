@@ -257,7 +257,6 @@ menu_options=(
     "连接ADB"
     "断开ADB"
     "安装TVBox"
-    "赞助|打赏"
 )
 
 commands=(
@@ -265,7 +264,6 @@ commands=(
     ["连接ADB"]="connect_adb"
     ["断开ADB"]="disconnect_adb"
     ["安装TVBox"]="install_tvbox"
-    ["赞助|打赏"]="sponsor"
 
 )
 
