@@ -684,6 +684,166 @@ enter_sonytv() {
     wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
 }
 
+install_duanju_tv() (
+    check_adb_connected || connect_adb
+    local serial sdk abis abi url release assets dir
+    serial=$(adb get-serialno) && [[ -n "$serial" && "$serial" != unknown ]] || { echo "请只连接一台已授权的电视。"; return 1; }
+    sdk=$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')
+    [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 26 ]] || { echo "请确认电视运行 Android 8.0 或以上版本。"; return 1; }
+    abis=$(adb -s "$serial" shell getprop ro.product.cpu.abilist | tr -d '\r')
+    command -v jsonfilter >/dev/null || { echo "此功能需要 OpenWrt 的 jsonfilter 软件包。"; return 1; }
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    release=https://api.github.com/repos/jackherex/duanjuzhijia-down-tv/releases/latest
+    wget -O "$dir/release.json" "$release" || { echo "无法获取短剧之家 TV 的发布信息。"; return 1; }
+    assets=$(jsonfilter -i "$dir/release.json" -e '@.assets[*].browser_download_url') || return 1
+    for abi in arm64-v8a armeabi-v7a; do
+        [[ ",$abis," == *",$abi,"* ]] || continue
+        while IFS= read -r url; do
+            case "$url" in
+                https://github.com/jackherex/duanjuzhijia-down-tv/releases/download/*/"$abi".apk|https://github.com/jackherex/duanjuzhijia-down-tv/releases/download/*/*"$abi"*.apk)
+                    echo "正在下载短剧之家 TV ($abi)…"
+                    wget -O "$dir/tv.apk" "${proxy}$url" && [ -s "$dir/tv.apk" ] || return 1
+                    adb -s "$serial" install -r "$dir/tv.apk"
+                    return $?
+                    ;;
+            esac
+        done <<< "$assets"
+    done
+    echo "发布页中没有与电视架构 $abis 匹配的 APK。"
+    return 1
+)
+
+# 菜单
+menu_options=(
+    "安装ADB"
+    "连接ADB"
+    "断开ADB"
+    "给软路由增加Emotn Store域名"
+    "给软路由添加主机名映射(自定义挟持域名,仅限主路由模式)"
+    "安装Android原生TV必备精选Apps"
+    "一键修改NTP(限原生TV,需重启)"
+    "安装Play商店图标(仅google tv使用)"
+    "自定义批量安装/tmp/upload目录下的所有apk"
+    "替换系统桌面"
+    "进入KODI助手"
+    "进入TVBox安装助手"
+    "进入Sony电视助手"
+    "向TV端输入文字(限英文)"
+    "显示Netflix影片码率"
+    "模拟菜单键"
+    "更新脚本"
+)
+
+commands=(
+    ["安装ADB"]="install_adb"
+    ["连接ADB"]="connect_adb"
+    ["断开ADB"]="disconnect_adb"
+    ["给软路由增加Emotn Store域名"]="add_emotn_domain"
+    ["给软路由添加主机名映射(自定义挟持域名,仅限主路由模式)"]="add_dhcp_domain"
+    ["安装Android原生TV必备精选Apps"]="android_tv_essentials"
+    ["一键修改NTP(限原生TV,需重启)"]="modify_ntp"
+    ["向TV端输入文字(限英文)"]="input_text"
+    ["显示Netflix影片码率"]="show_nf_info"
+    ["模拟菜单键"]="show_menu_keycode"
+    ["安装Play商店图标(仅google tv使用)"]="show_playstore_icon"
+    ["自定义批量安装/tmp/upload目录下的所有apk"]="install_all_apks"
+    ["进入KODI助手"]="kodi_helper"
+    ["进入TVBox安装助手"]="enter_tvbox_helper"
+    ["进入Sony电视助手"]="enter_sonytv"
+    ["更新脚本"]="update_sh"
+    ["替换系统桌面"]="replace_system_ui_menu"
+)
+# 安装原生tv必备apps
+item_options=(
+    "安装电视订阅助手"
+    "安装Emotn Store应用商店"
+    "安装当贝市场"
+    "安装my-tv(yaoxieyoulei)"
+    "安装BBLL(xiaye13579)"
+    "安装文件管理器+"
+    "安装Downloader"
+    "安装Mix-Apps用于显示全部应用"
+    "安装短剧之家 TV"
+    "返回主菜单"
+)
+
+commands_essentials=(
+    ["安装电视订阅助手"]="install_subhelper_apk"
+    ["安装Emotn Store应用商店"]="install_emotn_store"
+    ["安装当贝市场"]="install_dbmarket"
+    ["安装my-tv(yaoxieyoulei)"]="install_mytv_latest_apk"
+    ["安装BBLL(xiaye13579)"]="install_BBLL_latest_apk"
+    ["安装文件管理器+"]="install_file_manager_plus"
+    ["安装短剧之家 TV"]="install_duanju_tv"
+    ["安装Downloader"]="install_downloader"
+    ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
+)
+
+# 替换或恢复系统桌面
+tv_model_options=(
+    "替换/恢复 索尼Sony电视系统桌面"
+    "替换/恢复 小米(盒子/电视)系统桌面"
+    "替换/恢复 小米盒子国际版系统桌面"
+    "替换/恢复 GoogleTV系统桌面"
+    "替换/恢复 安卓原生TV系统桌面(原生类型TV通用)"
+    "返回主菜单"
+)
+
+tv_model_commands=(
+    ["替换/恢复 索尼Sony电视系统桌面"]="replace_sony_ui"
+    ["替换/恢复 小米(盒子/电视)系统桌面"]="replace_xiaomi_ui"
+    ["替换/恢复 小米盒子国际版系统桌面"]="replace_xiaomi_global_ui"
+    ["替换/恢复 GoogleTV系统桌面"]="toggle_googletv_system_ui"
+    ["替换/恢复 安卓原生TV系统桌面(原生类型TV通用)"]="replace_normal_androidtv_ui"
+)
+
+# 定义安卓原生TV必备子菜单函数
+android_tv_essentials() {
+    while true; do
+        echo -e "${GREEN}原生TV必备精选Apps:${NC}"
+        for i in "${!item_options[@]}"; do
+            echo "    ($((i + 1))) ${item_options[$i]}"
+        done
+
+        echo "请选择一个选项,或按q返回主菜单:"
+        read -r choice
+
+        # 检查输入是否为退出命令
+        if [[ "$choice" == "q" ]]; then
+            break
+        fi
+
+        # 检查输入是否为数字
+        if ! [[ $choice =~ ^[0-9]+$ ]]; then
+            echo -e "    ${RED}请输入有效数字!${NC}"
+            continue
+        fi
+
+        # 检查数字是否在有效范围内
+        if [[ $choice -lt 1 ]] || [[ $choice -gt ${#item_options[@]} ]]; then
+            echo -e "    ${RED}选项超出范围!${NC}"
+            echo -e "    ${YELLOW}请输入 1 到 ${#item_options[@]} 之间的数字。${NC}"
+            continue
+        fi
+
+        # 处理返回主菜单
+        if [[ $choice -eq ${#item_options[@]} ]]; then
+            break
+        fi
+
+        local selected_option="${item_options[$((choice - 1))]}"
+        command_item_run="${commands_essentials["$selected_option"]}"
+
+        # 检查是否存在对应的命令并执行
+        if [ -z "$command_item_run" ]; then
+            echo -e "    ${RED}无效选项,请重新选择。${NC}"
+        else
+            eval "$command_item_run"
+        fi
+    done
+}
+
 # 根据品牌替换系统桌面
 replace_system_ui_menu() {
     while true; do
