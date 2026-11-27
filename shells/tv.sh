@@ -684,25 +684,33 @@ enter_sonytv() {
     wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
 }
 
-install_duanju_tv() (
+install_release_apk() (
+    local app=$1 repo=$2
+    local -a candidates
     check_adb_connected || connect_adb
     local serial sdk abis abi url release assets dir
     serial=$(adb get-serialno) && [[ -n "$serial" && "$serial" != unknown ]] || { echo "请只连接一台已授权的电视。"; return 1; }
-    sdk=$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')
-    [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 26 ]] || { echo "请确认电视运行 Android 8.0 或以上版本。"; return 1; }
+    if [[ "$repo" == jackherex/duanjuzhijia-down-tv ]]; then
+        sdk=$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')
+        [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 26 ]] || { echo "请确认电视运行 Android 8.0 或以上版本。"; return 1; }
+    fi
     abis=$(adb -s "$serial" shell getprop ro.product.cpu.abilist | tr -d '\r')
+    IFS=, read -ra candidates <<< "$abis"
+    [[ "$repo" == 2dust/v2rayNG ]] && candidates+=(universal)
     command -v jsonfilter >/dev/null || { echo "此功能需要 OpenWrt 的 jsonfilter 软件包。"; return 1; }
     dir=$(mktemp -d) || return 1
     trap 'rm -rf "$dir"' EXIT
-    release=https://api.github.com/repos/jackherex/duanjuzhijia-down-tv/releases/latest
-    wget -O "$dir/release.json" "$release" || { echo "无法获取短剧之家 TV 的发布信息。"; return 1; }
+    release="https://api.github.com/repos/$repo/releases/latest"
+    wget -O "$dir/release.json" "$release" || { echo "无法获取$app 的发布信息。"; return 1; }
     assets=$(jsonfilter -i "$dir/release.json" -e '@.assets[*].browser_download_url') || return 1
-    for abi in arm64-v8a armeabi-v7a; do
-        [[ ",$abis," == *",$abi,"* ]] || continue
+    for abi in "${candidates[@]}"; do
+        case "$abi" in arm64-v8a|armeabi-v7a|x86|x86_64|universal) ;; *) continue ;; esac
         while IFS= read -r url; do
-            case "$url" in
-                https://github.com/jackherex/duanjuzhijia-down-tv/releases/download/*/"$abi".apk|https://github.com/jackherex/duanjuzhijia-down-tv/releases/download/*/*"$abi"*.apk)
-                    echo "正在下载短剧之家 TV ($abi)…"
+            [[ "$url" == "https://github.com/$repo/releases/download/"* ]] || continue
+            case "$repo/${url##*/}" in
+                2dust/v2rayNG/*fdroid*) continue ;;
+                2dust/v2rayNG/v2rayNG_*_"$abi".apk|jackherex/duanjuzhijia-down-tv/*"$abi"*.apk)
+                    echo "正在下载$app ($abi)…"
                     wget -O "$dir/tv.apk" "${proxy}$url" && [ -s "$dir/tv.apk" ] || return 1
                     adb -s "$serial" install -r "$dir/tv.apk"
                     return $?
@@ -765,6 +773,7 @@ item_options=(
     "安装Downloader"
     "安装Mix-Apps用于显示全部应用"
     "安装短剧之家 TV"
+    "安装 v2rayNG"
     "返回主菜单"
 )
 
@@ -775,7 +784,8 @@ commands_essentials=(
     ["安装my-tv(yaoxieyoulei)"]="install_mytv_latest_apk"
     ["安装BBLL(xiaye13579)"]="install_BBLL_latest_apk"
     ["安装文件管理器+"]="install_file_manager_plus"
-    ["安装短剧之家 TV"]="install_duanju_tv"
+    ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
+    ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
     ["安装Downloader"]="install_downloader"
     ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
 )
