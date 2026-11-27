@@ -123,6 +123,7 @@ connect_adb() {
         sleep 1 # 每次检测间隔1秒
     done
     echo -e "${RED}连接超时,或者您点击了【取消】,请确认电视盒子的IP地址是否正确。如果问题持续存在,请检查设备的USB调试设置是否正确并重新连接adb${NC}"
+    return 1
 }
 
 # 显示当前时区
@@ -206,19 +207,15 @@ get_router_name() {
 }
 
 # 安装Netflix
-install_netflix(){
-    local app_name_dir="netflix"
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/netflix/netflix.apk" $app_name_dir
-    install_app_bundle $app_name_dir
+install_netflix() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/sony/netflix/netflix.apk"
 }
 
 # 安装Disney+
-install_disney(){
-    local app_name_dir="disney"
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/disney.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.zh.apk" $app_name_dir
-    install_app_bundle $app_name_dir
+install_disney() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/disney.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.xhdpi.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/disney/split_config.zh.apk"
 }
 
 # 安装Fire TV版本Youtube
@@ -227,117 +224,56 @@ install_youtube(){
 }
 
 # 安装HBO GO
-install_hbogo(){
-    local app_name_dir="hbogo"
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/hbo-go.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.zh.apk" $app_name_dir
-    install_app_bundle $app_name_dir
+install_hbogo() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/hbo-go.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.xhdpi.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/hbogo/split_config.zh.apk"
 }
 
 # 安装appletv+
-install_appletv(){
-    local app_name_dir="appletv"
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/appletv.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.armeabi_v7a.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.es.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.zh.apk" $app_name_dir
-    install_app_bundle $app_name_dir
+install_appletv() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/appletv.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.armeabi_v7a.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.es.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.xhdpi.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/appletv/split_config.zh.apk"
 }
 # 安装mytvsuper
-install_mytvsuper(){
-    local app_name_dir="mytvsuper"
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/mytvsuper.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.xhdpi.apk" $app_name_dir
-    download_apk "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.zh.apk" $app_name_dir
-    install_app_bundle $app_name_dir
+install_mytvsuper() {
+    install_app_bundle "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/mytvsuper.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.xhdpi.apk" \
+        "https://github.com/mjpark-dev/tvhelper/raw/master/sony/mytvsuper/split_config.zh.apk"
 }
 
 
 # 下载单独apk
 # 保存在/tmp/应用名称的文件夹下
-download_apk(){
-    local apk_download_url=$1
-    local app_name_dir=$2
-    local filename=$(basename "$apk_download_url")
-    # 下载APK文件到临时目录
-    mkdir -p "/tmp/${app_name_dir}"
-    wget -O "/tmp/${app_name_dir}/${filename}" "${proxy}$apk_download_url"
-}
+
 
 # 根据文件夹名称,安装文件夹中全部apk
-install_app_bundle() {
-   local app_name_dir=$1
-    if check_adb_connected; then
-        echo -e "${GREEN}正在推送和安装apk,请耐心等待...${NC}"
-
-        # 模拟安装进度
-        echo -ne "${BLUE}"
-        while true; do
-            echo -n ".."
-            sleep 1
-        done &
-
-        # 保存进度指示进程的PID
-        PROGRESS_PID=$!
-        install_result=$(adb install-multiple -r /tmp/${app_name_dir}/*.apk 2>&1)
-
-        # 安装完成后,终止进度指示进程
-        kill $PROGRESS_PID
-        wait $PROGRESS_PID 2>/dev/null
-        echo -e "${NC}\n"
-
-        # 检查安装结果
-        if [[ $install_result == *"Success"* ]]; then
-            echo -e "${GREEN}APK安装成功!请在盒子上查看${NC}"
-        else
-            echo -e "${RED}APK安装失败:$install_result${NC}"
-        fi
-        rm -rf "/tmp/${app_name_dir}"
-        echo -e "${YELLOW}临时文件/tmp/${app_name_dir}文件夹已清理${NC}"
-    else
-        connect_adb
-    fi
-}
+install_app_bundle() (
+    local dir url file
+    local -a apks=()
+    check_adb_connected || connect_adb || return 1
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    for url in "$@"; do
+        file="$dir/${url##*/}"
+        wget -O "$file" "${proxy}$url" && [[ -s "$file" ]] || { echo "分包下载失败：${url##*/}"; return 1; }
+        apks+=("$file")
+    done
+    adb install-multiple -r "${apks[@]}"
+)
 
 # 安装apk
-install_apk() {
-    local apk_download_url=$1
-    local filename=$(basename "$apk_download_url")
-    # 下载APK文件到临时目录
-    wget -O /tmp/$filename "${proxy}$apk_download_url"
-    if check_adb_connected; then
-        echo -e "${GREEN}正在推送和安装apk,请耐心等待...${NC}"
-
-        # 模拟安装进度
-        echo -ne "${BLUE}"
-        while true; do
-            echo -n ".."
-            sleep 1
-        done &
-
-        # 保存进度指示进程的PID
-        PROGRESS_PID=$!
-        install_result=$(adb install -r /tmp/$filename 2>&1)
-
-        # 安装完成后,终止进度指示进程
-        kill $PROGRESS_PID
-        wait $PROGRESS_PID 2>/dev/null
-        echo -e "${NC}\n"
-
-        # 检查安装结果
-        if [[ $install_result == *"Success"* ]]; then
-            echo -e "${GREEN}APK安装成功!请在盒子上查看${NC}"
-        else
-            echo -e "${RED}APK安装失败:$install_result${NC}"
-        fi
-        rm -rf /tmp/"$filename"
-        echo -e "${YELLOW}临时文件/tmp/${filename}已清理${NC}"
-    else
-        connect_adb
-    fi
-}
+install_apk() (
+    local dir
+    check_adb_connected || connect_adb || return 1
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    wget -O "$dir/app.apk" "${proxy}$1" && [[ -s "$dir/app.apk" ]] || { echo "APK 下载失败"; return 1; }
+    adb install -r "$dir/app.apk"
+)
 
 
 # 菜单

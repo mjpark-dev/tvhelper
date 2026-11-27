@@ -140,18 +140,19 @@ connect_adb() {
         sleep 1 # 每次检测间隔1秒
     done
     echo -e "${RED}连接超时,或者您点击了【取消】,请确认电视盒子的IP地址是否正确。如果问题持续存在,请检查设备的USB调试设置是否正确并重新连接adb${NC}"
+    return 1
 }
 
 # 一键修改NTP服务器地址
 modify_ntp() {
     echo -e "${BLUE}它的作用在于:解决安卓原生TV时间不正确和网络受限问题${NC}"
     if check_adb_connected; then
-        adb shell settings put global ntp_server ntp3.aliyun.com
-        adb shell settings put global captive_portal_mode 1
-        adb shell settings put global captive_portal_detection_enabled 1
+        adb shell settings put global ntp_server ntp3.aliyun.com || { echo "设置写入失败，已停止重启"; return 1; }
+        adb shell settings put global captive_portal_mode 1 || { echo "设置写入失败，已停止重启"; return 1; }
+        adb shell settings put global captive_portal_detection_enabled 1 || { echo "设置写入失败，已停止重启"; return 1; }
         # 设置一个返回204 空内容的服务器
-        adb shell settings put global captive_portal_use_https 0
-        adb shell settings put global captive_portal_http_url http://connect.rom.miui.com/generate_204
+        adb shell settings put global captive_portal_use_https 0 || { echo "设置写入失败，已停止重启"; return 1; }
+        adb shell settings put global captive_portal_http_url http://connect.rom.miui.com/generate_204 || { echo "设置写入失败，已停止重启"; return 1; }
         echo -e "${GREEN}NTP服务器地址已经成功修改为国内,重启后请检查盒子的系统时间和时区${NC}"
         echo -e "${RED}正在重启您的电视盒子或者电视机,请稍后.......${NC}"
         # 5秒倒计时
@@ -159,7 +160,7 @@ modify_ntp() {
             echo -e "${RED}$i${NC} 秒后将重启设备"
             sleep 1
         done
-        adb shell reboot &
+        adb shell reboot || { echo "重启命令失败"; return 1; }
         sleep 2 # 给点时间让重启命令发出
         disconnect_adb
         exit
@@ -185,32 +186,25 @@ disconnect_adb() {
 }
 
 # 添加主机名映射(解决安卓原生TV首次连不上wifi的问题)
-add_dhcp_domain() {
-    echo -e "${BLUE}它的作用在于:解决安卓原生TV首次使用连不上wifi的问题${NC}"
-    local domain_name="time.android.com"
-    local domain_ip="203.107.6.88"
-
-    # 检查是否存在相同的域名记录
-    existing_records=$(uci show dhcp | grep "dhcp.@domain\[[0-9]\+\].name='$domain_name'")
-    if [ -z "$existing_records" ]; then
-        # 添加新的域名记录
-        uci add dhcp domain
-        uci set "dhcp.@domain[-1].name=$domain_name"
-        uci set "dhcp.@domain[-1].ip=$domain_ip"
-        uci commit dhcp
-        echo
-        echo "已添加新的域名记录"
-    else
-        echo "相同的域名记录已存在,无需重复添加"
+add_dhcp_domain() (
+    local staging records section
+    staging=$(mktemp -d) || return 1
+    trap 'rm -rf "$staging"' EXIT
+    records=$(uci -P "$staging" show dhcp) || return 1
+    if grep -Eq "^dhcp\.@domain\[[0-9]+\]\.name='time\.android\.com'$" <<< "$records"; then
+        echo "已有相同域名记录"; return 0
     fi
-    echo -e "\n"
-    echo -e "time.android.com    203.107.6.88 "
-}
+    section=$(uci -P "$staging" add dhcp domain) && [[ -n "$section" ]] &&
+        uci -P "$staging" set "dhcp.$section.name=time.android.com" &&
+        uci -P "$staging" set "dhcp.$section.ip=203.107.6.88" &&
+        uci -P "$staging" commit dhcp || { echo "写入 DHCP 域名记录失败"; return 1; }
+    echo "已添加 time.android.com → 203.107.6.88"
+)
 
 
 show_menu_keycode() {
     echo -e "${BLUE}使用背景:${NC}\n${YELLOW}许多国产App还保留了菜单键的功能\n而原生TV盒子系统似乎逐渐放弃适配菜单键\n因此很多盒子附带的遥控器不会标配菜单键\n\n所以开发此功能,它会模拟触发菜单键\n请在盒子上观察是否有效,可反复执行${NC}"
-    echo -e "${GREEN}菜单键已发送! 继续输入字母【m】模拟菜单键 或者输入q退出。${NC}"
+    echo -e "${GREEN}输入字母【m】模拟菜单键 或者输入q退出。${NC}"
     if check_adb_connected; then
         while true; do
 
@@ -219,7 +213,7 @@ show_menu_keycode() {
                 echo -e "${GREEN}退出输入模式。${NC}"
                 break # 当用户输入q时退出循环
             elif [[ $str == "m" ]]; then
-                adb shell input keyevent KEYCODE_MENU
+                adb shell input keyevent KEYCODE_MENU || { echo "菜单键发送失败"; return 1; }
                 echo -e "${GREEN}菜单键已发送! 继续输入m模拟菜单键 或者输入q退出。${NC}"
             else
                 echo -e "${RED}请输入m或者输入q退出${NC}"
@@ -235,7 +229,7 @@ input_text() {
     echo -e "${BLUE}注意注意注意！请弹出键盘后再执行!每次输入会自动清空上次结果${NC}"
     if check_adb_connected; then
         while true; do
-            echo -e "仅支持英文字符和常规简单网址 不能支持 & * ? ,不建议重度使用此功能,重度使用请使用蓝牙键盘\n${YELLOW}如果输入clash订阅地址强烈建议使用第10项,${NC}\n ADB不适合处理特殊字符,且Openwrt下的adb版本也较低) \n输入【q】退出。输入【qk】删除20个字符。输入【blue】搜索蓝牙键盘。请您输入"
+            echo -e "仅支持英文字符和常规简单网址 不能支持 & * ? ,不建议重度使用此功能,重度使用请使用蓝牙键盘\n${YELLOW}复杂链接请使用应用自身的导入功能。${NC}\n ADB不适合处理特殊字符,且Openwrt下的adb版本也较低) \n输入【q】退出。输入【qk】删除20个字符。输入【blue】搜索蓝牙键盘。请您输入"
             read str
 
             if [[ $str == "q" ]]; then
@@ -282,97 +276,29 @@ convert_str() {
 }
 
 # 安装apk
-install_apk() {
-    local apk_download_url=$1
-    local package_name=$2
-    local filename=$(basename "$apk_download_url")
-    # 下载APK文件到临时目录
-    wget -O /tmp/$filename "${proxy}$apk_download_url"
-    if check_adb_connected; then
-        # 卸载旧版本的APK（如果存在）
-        adb uninstall "$package_name" >/dev/null 2>&1
-        echo -e "${GREEN}正在推送和安装apk,请耐心等待...${NC}"
-
-        # 模拟安装进度
-        echo -ne "${BLUE}"
-        while true; do
-            echo -n ".."
-            sleep 1
-        done &
-
-        # 保存进度指示进程的PID
-        PROGRESS_PID=$!
-        install_result=$(adb install -r /tmp/$filename 2>&1)
-
-        # 安装完成后,终止进度指示进程
-        kill $PROGRESS_PID
-        wait $PROGRESS_PID 2>/dev/null
-        echo -e "${NC}\n"
-
-        # 检查安装结果
-        if [[ $install_result == *"Success"* ]]; then
-            echo -e "${GREEN}APK安装成功!请在盒子上查看${NC}"
-        else
-            echo -e "${RED}APK安装失败:$install_result${NC}"
-        fi
-        rm -rf /tmp/"$filename"
-        echo -e "${YELLOW}临时文件/tmp/${filename}已清理${NC}"
-    else
-        connect_adb
-    fi
-}
+install_apk() (
+    local dir
+    check_adb_connected || connect_adb || return 1
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    wget -O "$dir/app.apk" "${proxy}$1" && [[ -s "$dir/app.apk" ]] || { echo "APK 下载失败"; return 1; }
+    adb install -r "$dir/app.apk"
+)
 
 # 批量安装apk功能
-install_all_apks() {
-    if check_adb_connected; then
-        # 获取/tmp/upload目录下的apk文件列表
-        apk_files=($(ls /tmp/upload/*.apk 2>/dev/null))
-        total_files=${#apk_files[@]}
-
-        # 检查是否有APK文件
-        if [ "$total_files" -eq "0" ]; then
-            echo -e "${RED}/tmp/upload 目录下不包含任何apk文件,请先拷贝apk文件到此目录.${NC}"
-            return 1
-        fi
-
-        echo -e "${GREEN}================文件列表================${NC}"
-        for apk_file in "${apk_files[@]}"; do
-            filename=$(basename "$apk_file")
-            echo -e "${GREEN}$filename${NC}"
-        done
-        echo -e "${GREEN}========================================${NC}"
-        echo
-        echo -e "${BLUE}发现 $total_files 个APK. 开始安装...\n安装过程若出现弹框,请点击详情后选择【仍然安装】即可${NC}"
-        echo
-        # 安装APK文件并显示进度
-        for apk_file in "${apk_files[@]}"; do
-            filename=$(basename "$apk_file")
-            echo -ne "${YELLOW}Installing: $filename${NC} ${GREEN}"
-            echo
-
-            # 模拟安装进度
-            while true; do
-                echo -n ".."
-                sleep 1
-            done &
-
-            # 保存进度指示进程的PID
-            PROGRESS_PID=$!
-
-            # 执行实际的APK安装命令,并捕获输出
-            install_result=$(adb install -r "$apk_file" 2>&1)
-
-            # 安装完成后,终止进度指示进程
-            kill $PROGRESS_PID >/dev/null 2>&1
-            wait $PROGRESS_PID 2>/dev/null
-            echo -e "${NC}\nInstallation result: $install_result"
-        done
-
-        echo -e "${GREEN}所有APK安装完毕.${NC}"
-    else
-        connect_adb
-    fi
-}
+install_all_apks() (
+    local file ok=0 failed=0
+    check_adb_connected || connect_adb || return 1
+    shopt -s nullglob
+    local -a files=(/tmp/upload/*.apk)
+    (( ${#files[@]} )) || { echo "/tmp/upload 中没有 APK"; return 1; }
+    for file in "${files[@]}"; do
+        echo "正在安装：${file##*/}"
+        if adb install -r "$file"; then ((++ok)); else ((++failed)); fi
+    done
+    echo "安装成功 $ok 个，失败 $failed 个"
+    (( failed == 0 ))
+)
 
 
 
@@ -432,23 +358,18 @@ get_apk_url_by_name_prefix() {
 
 # 添加emotn域名
 add_emotn_domain() {
-    # 检查 passwall 的代理域名文件是否存在
-    if [ -f "/usr/share/passwall/rules/proxy_host" ]; then
-        sed -i "s/keeflys.com//g" "/usr/share/passwall/rules/proxy_host"
-        echo -n "keeflys.com" | tee -a /usr/share/passwall/rules/proxy_host
-        echo -e "${GREEN}在pw代理域名中 添加成功!${NC}"
-    else
-        echo -e "${RED}在passwall代理域名中 添加失败! 请确保 passwall 已安装${NC}"
-    fi
-    # 检查 SSRP 的黑名单文件是否存在
-    if [ -f "/etc/ssrplus/black.list" ]; then
-        sed -i "s/keeflys.com//g" "/etc/ssrplus/black.list"
-        echo -n "keeflys.com" | tee -a /etc/ssrplus/black.list
-        echo -e "${GREEN}在SSRP代理域名中 添加成功!${NC}"
-    else
-        echo -e "${RED}添加失败! 请确保 SSRP 已安装${NC}"
-    fi
-    echo -e "\n\n"
+    local file found=0
+    for file in /usr/share/passwall/rules/proxy_host /etc/ssrplus/black.list; do
+        [[ -f "$file" ]] || continue
+        found=1
+        grep -Fxq 'keeflys.com' "$file" && continue
+        if [[ -s "$file" && -n $(tail -c 1 "$file") ]]; then
+            printf '\n' >> "$file" || return 1
+        fi
+        printf '%s\n' 'keeflys.com' >> "$file" || return 1
+        echo "已添加域名到 $file"
+    done
+    (( found )) || { echo "未找到 PassWall 或 SSRP 规则文件"; return 1; }
 }
 
 get_status() {
@@ -816,79 +737,38 @@ replace_normal_androidtv_ui() {
 
 
 
-check_emotnui_installed(){
-    local package_name="com.oversea.aslauncher"
-    local apk_path="/tmp/ui.apk"
-    # 检查 com.oversea.aslauncher 是否已安装
-    if ! adb shell pm list packages | grep -q "$package_name"; then
-        echo -e "${GREEN}EmotnUI 未安装,开始安装...请稍后${NC}"
-        echo -e "${BLUE}正在安装第三方桌面...${NC}"
-        install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/ui.apk" "com.oversea.aslauncher"
-        # 再次检查ui是否安装成功,不成功则return
-        if ! adb shell pm list packages | grep -q "$package_name"; then
-            echo -e "${GREEN}EmotnUI 未能安装成功,请调整网络后重试${NC}"
-            return
-        else
-            echo -e "${GREEN}...第三方桌面EmotnUI已安装。${NC}"
-        fi
-    else
-        echo -e "${GREEN}第三方桌面EmotnUI已安装。${NC}"
+check_emotnui_installed() {
+    local pkg=com.oversea.aslauncher packages
+    packages=$(adb shell pm list packages) || return 1
+    if ! tr -d '\r' <<< "$packages" | grep -Fxq "package:$pkg"; then
+        install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/ui.apk" || return 1
     fi
+    local enabled
+    enabled=$(adb shell pm list packages -e) || return 1
+    tr -d '\r' <<< "$enabled" | grep -Fxq "package:$pkg" || { echo "备用桌面未启用"; return 1; }
+    adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -p "$pkg" | grep -Eq '^Status: ok[[:space:]]*$' || { echo "无法启动备用桌面"; return 1; }
 }
 
 toggle_googletv_system_ui() {
-    local system_ui_package="com.google.android.apps.tv.launcherx"
-    local system_setup_package="com.google.android.tungsten.setupwraith"
-    #判断emotnui是否安装 
-    check_emotnui_installed
-
-    # 检查系统桌面是否已被禁用
-    if adb shell pm list packages -d | grep -q "$system_ui_package"; then
-        # 若已被禁用，则启用系统桌面
-        if adb shell pm enable "$system_ui_package" >/dev/null 2>&1 && adb shell pm enable "$system_setup_package" >/dev/null 2>&1; then
-            echo -e "${GREEN}恭喜您,您的系统桌面又回来啦! 请按HOME键确认。${NC}"
-            adb shell input keyevent KEYCODE_HOME
-        else
-            echo -e "${RED}启用系统桌面或其他应用失败，请检查设备连接状态和权限。${NC}"
-        fi
-
-    else
-        # 若未被禁用，则禁用系统桌面
-        if adb shell pm disable-user --user 0 "$system_ui_package" >/dev/null 2>&1 &&
-            adb shell pm disable-user --user 0 "$system_setup_package" >/dev/null 2>&1; then
-            echo -e "${GREEN}恭喜您,新桌面替换成功。点击HOME键 查看新桌面哦。${NC}"
-            adb shell input keyevent KEYCODE_HOME
-        else
-            echo -e "${RED}禁用系统桌面失败，请检查设备连接状态和权限。${NC}"
-        fi
-
-    fi
+    toggle_system_ui com.google.android.apps.tv.launcherx com.google.android.tungsten.setupwraith
 }
 
 # 替换或恢复系统桌面
 toggle_system_ui() {
-    local system_ui_package=$1
-    #判断emotnui是否安装 
-    check_emotnui_installed
-
-    # 检查系统桌面是否已被禁用
-    if adb shell pm list packages -d | grep -q "$system_ui_package"; then
-        # 若已被禁用，则启用系统桌面
-        if adb shell pm enable "$system_ui_package" >/dev/null 2>&1; then
-            echo -e "${GREEN}恭喜您,您的系统桌面又回来啦! 请按HOME键确认。${NC}"
-            adb shell input keyevent KEYCODE_HOME
-        else
-            echo -e "${RED}启用系统桌面失败，请检查设备连接状态和权限。${NC}"
-        fi
+    local launcher=$1 setup=$2 disabled
+    disabled=$(adb shell pm list packages -d) || return 1
+    if tr -d '\r' <<< "$disabled" | grep -Fxq "package:$launcher"; then
+        adb shell pm enable "$launcher" || return 1
+        if [[ -n "$setup" ]]; then adb shell pm enable "$setup" || return 1; fi
     else
-        # 若未被禁用，则禁用系统桌面
-        if adb shell pm disable-user --user 0 "$system_ui_package" >/dev/null 2>&1; then
-            echo -e "${GREEN}恭喜您,新桌面替换成功。点击HOME键 查看新桌面哦。${NC}"
-            adb shell input keyevent KEYCODE_HOME
-        else
-            echo -e "${RED}禁用系统桌面失败，请检查设备连接状态和权限。${NC}"
+        check_emotnui_installed || return 1
+        adb shell pm disable-user --user 0 "$launcher" || return 1
+        if [[ -n "$setup" ]] && ! adb shell pm disable-user --user 0 "$setup"; then
+            adb shell pm enable "$launcher"
+            return 1
         fi
     fi
+    adb shell input keyevent KEYCODE_HOME
 }
 
 update_sh() {
