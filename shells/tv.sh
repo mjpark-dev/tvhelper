@@ -394,10 +394,6 @@ install_all_apks() {
     fi
 }
 
-# 安装订阅助手
-install_subhelper_apk() {
-    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/subhelp14.apk" "com.wukongdaily.myclashsub"
-}
 
 
 # 安装emotn store
@@ -406,11 +402,6 @@ install_emotn_store() {
     install_apk "https://app.keeflys.com/20220107/com.overseas.store.appstore_1.0.40_a973.apk" "com.overseas.store.appstore"
 }
 
-# 安装当贝市场
-install_dbmarket() {
-    echo -e "${BLUE}安装过程若出现弹框,请点击详情后选择【仍然安装】即可${NC}"
-    install_apk "https://webapk.dangbei.net/update/dangbeimarket.apk" "com.dangbeimarket"
-}
 
 # 安装play商店图标
 show_playstore_icon() {
@@ -426,83 +417,9 @@ install_mytv_latest_apk() {
 }
 
 # 安装bbll
-# release地址、包名、apk命名前缀
-install_BBLL_latest_apk() {
-    echo -e "${BLUE}项目主页:https://github.com/xiaye13579/BBLL ${NC}"
-    install_apk_by_url "https://github.com/xiaye13579/BBLL/releases/latest" "com.xx.blbl" "BLBL_release_"
-}
 
-# 安装文件管理器
-install_file_manager_plus() {
-    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/File_Manager_Plus.apk" "com.alphainventor.filemanager"
-}
 
-# 安装Downloader
-install_downloader() {
-    install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/downloader.apk" "com.esaba.downloader"
-}
 
-#根据apk地址和包名 安装apk
-install_apk_by_url() {
-    local releases_url=$1
-    local package_name=$2
-    local name_prefix=$3
-
-    # 使用get_apk_url函数获取APK的下载链接
-    local apk_url=$(get_apk_url_by_name_prefix "$releases_url" "$name_prefix")
-    if [ -z "$apk_url" ]; then
-        echo "APK download URL could not be found."
-        return 1
-    fi
-
-    # 从URL中提取文件名
-    local filename=$(basename "$apk_url")
-    echo -e "${YELLOW}已获取最新版下载地址:\n$apk_url${NC}"
-
-    # 使用curl下载APK文件并保存到/tmp目录
-    echo -e "${GREEN}Downloading APK to /tmp/$filename ... ${NC}"
-    curl -L "$apk_url" -o /tmp/"$filename"
-
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}APK downloaded successfully to /tmp/$filename ${NC}"
-        if check_adb_connected; then
-            # 卸载旧版本的APK
-            adb uninstall "$package_name" >/dev/null 2>&1
-            echo -e "${GREEN}正在推送和安装$filename 请耐心等待...${NC}"
-            # 模拟安装进度
-            echo -ne "${BLUE}"
-            while true; do
-                echo -n ".."
-                sleep 1
-            done &
-
-            # 保存进度指示进程的PID
-            PROGRESS_PID=$!
-
-            # 安装新版本的APK
-            install_result=$(adb install /tmp/"$filename" 2>&1)
-
-            # 安装完成后,终止进度指示进程
-            kill $PROGRESS_PID
-            wait $PROGRESS_PID 2>/dev/null
-            echo -e "${NC}\n"
-
-            # 检查安装结果
-            if [[ $install_result == *"Success"* ]]; then
-                echo -e "${GREEN}APK安装成功!请在盒子上查看${NC}"
-            else
-                echo -e "${RED}APK安装失败:$install_result${NC}"
-            fi
-            rm -rf /tmp/"$filename"
-            echo -e "${YELLOW}临时文件/tmp/${filename}已清理${NC}"
-        else
-            connect_adb
-        fi
-    else
-        echo "Failed to download APK."
-        return 1
-    fi
-}
 
 #根据release地址和命名前缀获取apk地址
 get_apk_url_by_name_prefix() {
@@ -797,13 +714,8 @@ commands=(
 )
 # 安装原生tv必备apps
 item_options=(
-    "安装电视订阅助手"
     "安装Emotn Store应用商店"
-    "安装当贝市场"
     "安装my-tv(yaoxieyoulei)"
-    "安装BBLL(xiaye13579)"
-    "安装文件管理器+"
-    "安装Downloader"
     "安装Mix-Apps用于显示全部应用"
     "安装短剧之家 TV"
     "安装 v2rayNG"
@@ -814,18 +726,13 @@ item_options=(
 )
 
 commands_essentials=(
-    ["安装电视订阅助手"]="install_subhelper_apk"
     ["安装Emotn Store应用商店"]="install_emotn_store"
-    ["安装当贝市场"]="install_dbmarket"
     ["安装my-tv(yaoxieyoulei)"]="install_mytv_latest_apk"
-    ["安装BBLL(xiaye13579)"]="install_BBLL_latest_apk"
-    ["安装文件管理器+"]="install_file_manager_plus"
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
     ["安装 KRTV"]="install_krtv"
     ["安装 Aerial 电视桌面"]="install_aerial_tv"
     ["安装 Clash Meta for Android"]="install_release_apk ClashMeta MetaCubeX/ClashMetaForAndroid"
-    ["安装Downloader"]="install_downloader"
     ["安装Mix-Apps用于显示全部应用"]="install_mixapps"
 )
 
