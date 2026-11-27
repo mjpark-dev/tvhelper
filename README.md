@@ -2,6 +2,12 @@
 
 脚本、自更新及仓库内资源从 mjpark-dev/tvhelper 获取。第三方应用和系统软件包仍使用各自的下载源。首次从旧版迁移时，请在新目录中运行下方安装命令。
 
+## 精选应用菜单
+
+在主菜单输入 `6` 即可进入精选应用菜单。
+
+![盒子助手精选应用菜单，KRTV 为第 8 项](docs/tvhelper-apps.png)
+
 # ADB多功能一键脚本
 <img alt="Static Badge" src="https://img.shields.io/badge/Bash-0?style=flat-square&logoColor=8A2BE2&label=%E7%8E%AF%E5%A2%83&labelColor=000000&color=6F00D2">  <img alt="Static Badge" src="https://img.shields.io/badge/x86%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">  <img alt="Static Badge" src="https://img.shields.io/badge/ARM%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">
 <br>
