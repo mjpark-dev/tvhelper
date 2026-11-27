@@ -44,4 +44,13 @@ wget -O env.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpa
 
 感谢原作者 [wukongdaily](https://github.com/wukongdaily/tvhelper) 开发盒子助手。
 
-相关开源项目包括 [my-tv](https://github.com/yaoxieyoulei/mytv-android)、[BBLL](https://github.com/xiaye13579/BBLL) 和 [TVBox](https://github.com/takagen99/Box)。
+感谢以下项目提供电视应用和桌面：
+
+- [my-tv](https://github.com/yaoxieyoulei/mytv-android)
+- [TVBox](https://github.com/takagen99/Box)
+- [短剧之家 TV](https://github.com/jackherex/duanjuzhijia-down-tv)
+- [v2rayNG](https://github.com/2dust/v2rayNG)
+- [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)
+- [Aerial 电视桌面](https://github.com/pengchujin/aerial-tv)
+
+[KRTV](https://github.com/mjpark-dev/KRTV) 由 mjpark-dev 维护，盒子助手提供其 APK 安装入口。
