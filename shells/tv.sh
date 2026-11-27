@@ -590,12 +590,6 @@ install_youtube_firetv() {
     install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/youtube.apk" "com.amazon.firetv.youtube"
 }
 
-# 进入tvbox安装助手
-enter_tvbox_helper() {
-    wget -O /tmp/TVBox.json "${proxy}https://github.com/mjpark-dev/tvhelper/raw/master/apks/TVBox.json"
-    wget -O box.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/box.sh" && chmod +x box.sh && ./box.sh ${proxy}
-}
-
 # 进入sony电视助手
 enter_sonytv() {
     wget -O sony.sh "${proxy}https://raw.githubusercontent.com/mjpark-dev/tvhelper/master/shells/sony.sh" && chmod +x sony.sh && ./sony.sh ${proxy}
@@ -685,7 +679,6 @@ menu_options=(
     "自定义批量安装/tmp/upload目录下的所有apk"
     "替换系统桌面"
     "进入KODI助手"
-    "进入TVBox安装助手"
     "进入Sony电视助手"
     "向TV端输入文字(限英文)"
     "显示Netflix影片码率"
@@ -707,7 +700,6 @@ commands=(
     ["安装Play商店图标(仅google tv使用)"]="show_playstore_icon"
     ["自定义批量安装/tmp/upload目录下的所有apk"]="install_all_apks"
     ["进入KODI助手"]="kodi_helper"
-    ["进入TVBox安装助手"]="enter_tvbox_helper"
     ["进入Sony电视助手"]="enter_sonytv"
     ["更新脚本"]="update_sh"
     ["替换系统桌面"]="replace_system_ui_menu"

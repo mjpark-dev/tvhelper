@@ -47,7 +47,6 @@ wget -O env.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpa
 感谢以下项目提供电视应用和桌面：
 
 - [my-tv](https://github.com/yaoxieyoulei/mytv-android)
-- [TVBox](https://github.com/takagen99/Box)
 - [短剧之家 TV](https://github.com/jackherex/duanjuzhijia-down-tv)
 - [v2rayNG](https://github.com/2dust/v2rayNG)
 - [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)
