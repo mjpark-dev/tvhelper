@@ -516,49 +516,29 @@ get_router_name() {
 }
 
 # 安装mix apps 用于显示全部app
-install_mixapps() {
-    local xapk_download_url="https://github.com/mjpark-dev/tvhelper/raw/master/apks/mix.xapk"
-    local xapkname=$(basename "$xapk_download_url")
-    local xapk_file="/tmp/$xapkname"
-    wget -O "$xapk_file" "${proxy}$xapk_download_url"
-    local extract_to="/tmp/mix/"
-    mkdir -p "$extract_to"
-    if unzip -o "$xapk_file" -d "$extract_to"; then
-        echo "XAPK文件解压成功,准备安装..."
-    else
-        echo "XAPK文件解压失败,请检查文件是否损坏或尝试重新下载。"
-        return 1 # 返回一个错误状态
+install_mixapps() (
+    local dir result status
+    local url="https://github.com/mjpark-dev/tvhelper/raw/master/apks/mix.xapk"
+    dir=$(mktemp -d) || return 1
+    trap 'rm -rf "$dir"' EXIT
+    wget -O "$dir/mix.xapk" "${proxy}$url" || { echo "Mix-Apps 下载失败"; return 1; }
+    unzip -q "$dir/mix.xapk" -d "$dir" || { echo "Mix-Apps 解压失败"; return 1; }
+    local -a apks=("$dir"/*.apk)
+    [[ -f "${apks[0]}" ]] || { echo "安装包中没有 APK"; return 1; }
+    echo "正在安装 Mix-Apps…"
+    result=$(adb install-multiple "${apks[@]}" 2>&1)
+    status=$?
+    printf '%s\n' "$result"
+    if (( status != 0 )); then
+        echo "Mix-Apps 安装失败"
+        return "$status"
     fi
-    apk_files=$(find "$extract_to" -type f -name "*.apk")
-    echo -e "解压后的多个apk:\n$apk_files"
-    echo -ne "${YELLOW}正在安装: $xapkname${NC} ${GREEN}"
-    echo
-
-    # 模拟安装进度
-    while true; do
-        echo -n ".."
-        sleep 1
-    done &
-    # 保存进度指示进程的PID
-    PROGRESS_PID=$!
-    # 执行实际的APK安装命令,并捕获输出
-    install_result=$(adb install-multiple $apk_files 2>&1)
-    # 安装完成后,终止进度指示进程
-    kill $PROGRESS_PID >/dev/null 2>&1
-    wait $PROGRESS_PID 2>/dev/null
-    echo -e "${NC}\nInstallation result: $install_result"
-
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN} 安装成功 ${NC}"
-        # 安装成功后，删除解压的文件和原始XAPK文件
-        echo -e "${RED}正在删除临时文件...${NC}"
-        rm -rf "$extract_to" # 删除解压目录
-        rm -f "$xapk_file"   # 删除原始XAPK文件
-        echo -e "${GREEN}临时文件删除完成,行啦,在盒子上查看吧！${NC}"
-    else
-        echo -e "${RED}安装失败${NC}"
+    if ! grep -Eq '^[[:space:]]*Success[[:space:]]*$' <<< "$result"; then
+        echo "ADB 未确认安装成功"
+        return 1
     fi
-}
+    echo "Mix-Apps 安装成功"
+)
 
 # 安装fire tv版本youtube
 install_youtube_firetv() {
