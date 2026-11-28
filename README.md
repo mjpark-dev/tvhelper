@@ -50,6 +50,7 @@ wget -O env.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpa
 - [短剧之家 TV](https://github.com/jackherex/duanjuzhijia-down-tv)
 - [v2rayNG](https://github.com/2dust/v2rayNG)
 - [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)
+- [Universal Installer](https://github.com/pass-with-high-score/universal-installer)（Android TV 安装包管理器）
 - [Aerial 电视桌面](https://github.com/pengchujin/aerial-tv)
 
 [KRTV](https://github.com/mjpark-dev/KRTV) 由 mjpark-dev 维护，盒子助手提供其 APK 安装入口。

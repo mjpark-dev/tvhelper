@@ -461,7 +461,14 @@ install_mixapps() (
     echo "Mix-Apps 安装成功"
 )
 
-# 安装fire tv版本youtube
+install_universal_installer() {
+    local sdk
+    check_adb_connected || connect_adb || return 1
+    sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+    [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 24 ]] || { echo "请连接一台 Android 7.0 或以上的电视。"; return 1; }
+    install_apk "https://github.com/pass-with-high-score/universal-installer/releases/download/v2.0.2/tv-release.apk"
+}
+
 install_youtube_firetv() {
     echo -e "${BLUE}Fire TV版本Youtube无需谷歌框架 可用于所有安卓5.0以上电视盒子 ${NC}"
     install_apk "https://github.com/mjpark-dev/tvhelper/raw/master/apks/youtube.apk" "com.amazon.firetv.youtube"
@@ -602,6 +609,7 @@ item_options=(
     "安装 KRTV"
     "安装 myTVSuper"
     "安装 YouTube（Fire TV 版）"
+    "安装 Universal Installer（电视版）"
     "返回主菜单"
 )
 
@@ -610,6 +618,7 @@ commands_essentials=(
     ["安装my-tv(yaoxieyoulei)"]="install_mytv_latest_apk"
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
+    ["安装 Universal Installer（电视版）"]="install_universal_installer"
     ["安装 KRTV"]="install_krtv"
     ["安装 myTVSuper"]="install_mytvsuper"
     ["安装 YouTube（Fire TV 版）"]="install_youtube_firetv"
