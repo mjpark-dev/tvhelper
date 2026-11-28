@@ -461,6 +461,30 @@ install_mixapps() (
     echo "Mix-Apps 安装成功"
 )
 
+install_localsend() {
+    local sdk version abis abi arch
+    local -a candidates
+    check_adb_connected || connect_adb || return 1
+    sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+    [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 21 ]] || { echo "请连接一台 Android 5.0 或以上的设备。"; return 1; }
+    version=1.19.0
+    (( sdk >= 24 )) || version=1.17.0
+    abis=$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')
+    IFS=, read -ra candidates <<< "$abis"
+    for abi in "${candidates[@]}"; do
+        case "$abi" in
+            arm64-v8a) arch=arm64v8 ;;
+            armeabi-v7a) arch=arm32v7 ;;
+            x86_64) arch=x64 ;;
+            *) continue ;;
+        esac
+        install_apk "https://github.com/localsend/localsend/releases/download/v$version/LocalSend-$version-android-$arch.apk"
+        return $?
+    done
+    echo "没有匹配的 LocalSend 安装包：$abis"
+    return 1
+}
+
 install_universal_installer() {
     local sdk
     check_adb_connected || connect_adb || return 1
@@ -610,6 +634,7 @@ item_options=(
     "安装 myTVSuper"
     "安装 YouTube（Fire TV 版）"
     "安装 Universal Installer（电视版）"
+    "安装 LocalSend（局域网传输）"
     "返回主菜单"
 )
 
@@ -619,6 +644,7 @@ commands_essentials=(
     ["安装短剧之家 TV"]="install_release_apk 短剧之家TV jackherex/duanjuzhijia-down-tv"
     ["安装 v2rayNG"]="install_release_apk v2rayNG 2dust/v2rayNG"
     ["安装 Universal Installer（电视版）"]="install_universal_installer"
+    ["安装 LocalSend（局域网传输）"]="install_localsend"
     ["安装 KRTV"]="install_krtv"
     ["安装 myTVSuper"]="install_mytvsuper"
     ["安装 YouTube（Fire TV 版）"]="install_youtube_firetv"

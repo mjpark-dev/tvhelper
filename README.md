@@ -50,6 +50,7 @@ wget -O env.sh https://mirror.ghproxy.com/https://raw.githubusercontent.com/mjpa
 - [短剧之家 TV](https://github.com/jackherex/duanjuzhijia-down-tv)
 - [v2rayNG](https://github.com/2dust/v2rayNG)
 - [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)
+- [LocalSend](https://github.com/localsend/localsend)（局域网文件传输）
 - [Universal Installer](https://github.com/pass-with-high-score/universal-installer)（Android TV 安装包管理器）
 - [Aerial 电视桌面](https://github.com/pengchujin/aerial-tv)
 
