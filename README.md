@@ -10,7 +10,7 @@
 
 在主菜单输入 `6` 即可进入精选应用菜单。
 
-当前菜单中，v2rayNG 为第 4 项，KRTV 为第 7 项。
+![菜单 6 精选应用，v2rayNG 为第 4 项，KRTV 为第 7 项](docs/tvhelper-apps.png)
 
 # ADB多功能一键脚本
 <img alt="Static Badge" src="https://img.shields.io/badge/Bash-0?style=flat-square&logoColor=8A2BE2&label=%E7%8E%AF%E5%A2%83&labelColor=000000&color=6F00D2">  <img alt="Static Badge" src="https://img.shields.io/badge/x86%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">  <img alt="Static Badge" src="https://img.shields.io/badge/ARM%E8%BD%AF%E8%B7%AF%E7%94%B1-0?style=flat-square&logoColor=8A2BE2&label=%E5%9E%8B%E5%8F%B7&labelColor=000000&color=8F4586">
